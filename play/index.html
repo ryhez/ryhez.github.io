@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Inkroll - играть</title>
+  <meta name="theme-color" content="#11141f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" href="../img/icon.png">
+  <script>
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("inkroll-lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "ru" : "en";
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l;
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../stats.js" data-gc="raychez"></script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    /* холст игры на весь экран; жесты браузера (прокрутка, масштаб) отключены */
+    #glcanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; background: #11141f; }
+  </style>
+</head>
+<body class="sky select-none">
+  <canvas id="glcanvas" tabindex="1" aria-label="Inkroll"></canvas>
+
+  <!-- загрузка и старт: нажатие на "Играть" ещё и включает звук (правило браузеров) -->
+  <div id="overlay" class="fixed inset-0 z-20 grid place-items-center bg-night-900/85 p-6 backdrop-blur-sm transition-opacity duration-500">
+    <div class="glass w-full max-w-sm p-7 text-center">
+      <img src="../img/icon.png" alt="" width="72" height="72" class="mx-auto size-18 animate-float rounded-2xl shadow-xl shadow-sky-ink/25">
+      <h1 class="mt-4 animate-glow text-4xl font-black tracking-wider text-ice-ink">INKROLL</h1>
+      <div id="loading" class="mt-6" role="status" aria-live="polite">
+        <div class="h-2.5 overflow-hidden rounded-full bg-white/10">
+          <div id="bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-ink to-mint-ink transition-[width] duration-200"></div>
+        </div>
+        <p class="mt-3 text-sm font-bold text-slate-400">
+          <span data-l="ru">Загрузка…</span><span data-l="en">Loading…</span>
+          <span id="pct" class="tabular-nums">0%</span>
+        </p>
+      </div>
+      <div id="ready" class="mt-6 hidden">
+        <button id="start" type="button" class="btn btn-play w-full text-xl">
+          <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          <span data-l="ru">Играть</span><span data-l="en">Play</span>
+        </button>
+        <p class="mt-3 text-xs font-semibold text-slate-500">
+          <span data-l="ru">Прогресс сохраняется в этом браузере</span><span data-l="en">Progress is saved in this browser</span>
+        </p>
+      </div>
+      <p id="error" class="mt-6 hidden text-sm font-bold text-rose-ink"></p>
+      <a href="../" class="mt-5 inline-block rounded-lg px-2 py-1 text-sm font-bold text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+        ← <span data-l="ru">На сайт</span><span data-l="en">Back to website</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- телефон держат вертикально: просим повернуть (игра горизонтальная) -->
+  <div id="rotate" class="pointer-events-none fixed inset-0 z-30 hidden place-items-center bg-night-900/95 p-8 text-center">
+    <div>
+      <svg viewBox="0 0 64 64" class="mx-auto size-20 animate-float text-sky-ink" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="20" y="8" width="24" height="42" rx="4"/><path d="M29 44h6"/><path d="M50 30a18 18 0 0 1-6 16m0 0v-6m0 6h6"/>
+      </svg>
+      <p class="mt-4 text-xl font-black text-ice-ink"><span data-l="ru">Поверни телефон горизонтально</span><span data-l="en">Turn your phone sideways</span></p>
+    </div>
+  </div>
+  <style>
+    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+  </style>
+
+  <script src="mq_js_bundle.js"></script>
+  <script src="inkroll.js"></script>
+  <script>
+    (function () {
+      var ru = document.documentElement.dataset.lang === "ru";
+      var bar = document.getElementById("bar"), pct = document.getElementById("pct");
+      var files = [["inkroll.wasm", 0, 1400000], ["assets/music.ogg", 0, 4240000]];
+
+      function show(p) {
+        var v = Math.min(100, Math.round(p * 100));
+        bar.style.width = v + "%";
+        pct.textContent = v + "%";
+      }
+      function progress() {
+        var got = 0, total = 0;
+        files.forEach(function (f) { got += f[1]; total += f[2]; });
+        show(got / total);
+      }
+      function fail(msg) {
+        document.getElementById("loading").classList.add("hidden");
+        var e = document.getElementById("error");
+        e.textContent = msg;
+        e.classList.remove("hidden");
+      }
+      // скачивает файл с прогрессом (музыка потом берётся игрой из кэша браузера)
+      function fetchWithProgress(f) {
+        return fetch(f[0]).then(function (r) {
+          if (!r.ok) throw new Error(f[0] + ": " + r.status);
+          var len = +r.headers.get("Content-Length");
+          if (len) f[2] = len;
+          if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) { f[1] = f[2]; progress(); return b; });
+          var reader = r.body.getReader(), chunks = [], size = 0;
+          function pump() {
+            return reader.read().then(function (s) {
+              if (s.done) {
+                var out = new Uint8Array(size), o = 0;
+                chunks.forEach(function (c) { out.set(c, o); o += c.length; });
+                f[1] = f[2] = size;
+                progress();
+                return out.buffer;
+              }
+              chunks.push(s.value);
+              size += s.value.length;
+              f[1] = size;
+              progress();
+              return pump();
+            });
+          }
+          return pump();
+        });
+      }
+
+      var gl = document.createElement("canvas").getContext("webgl");
+      if (!gl) {
+        fail(ru ? "Браузер не поддерживает WebGL - попробуй Chrome, Firefox или Edge, либо скачай игру." : "Your browser doesn't support WebGL - try Chrome, Firefox or Edge, or download the game.");
+        return;
+      }
+
+      Promise.all(files.map(fetchWithProgress)).then(function (bufs) {
+        // игра запускается сразу за заставкой: пока игрок жмёт "Играть", звуки уже готовы
+        // кнопка "Играть" появится, когда игра подготовит звуки (она сама вызовет inkReady)
+        window.inkReady = function () {
+          document.getElementById("loading").classList.add("hidden");
+          document.getElementById("ready").classList.remove("hidden");
+          document.getElementById("start").focus();
+        };
+        var url = URL.createObjectURL(new Blob([bufs[0]], { type: "application/wasm" }));
+        load(url);
+      }).catch(function (e) {
+        console.error(e);
+        fail(ru ? "Не удалось загрузить игру. Проверь интернет и обнови страницу." : "Couldn't load the game. Check your connection and reload the page.");
+      });
+
+      document.getElementById("start").addEventListener("click", function () {
+        var ov = document.getElementById("overlay");
+        ov.style.opacity = "0";
+        setTimeout(function () { ov.remove(); }, 500);
+        // на телефоне - сразу во весь экран, без панелей браузера
+        if (window.matchMedia("(pointer: coarse)").matches && !document.fullscreenElement) window.inkToggleFullscreen();
+        var c = document.getElementById("glcanvas");
+        c.focus();
+        trackPlayTime();
+      });
+
+      // статистика: сколько людей начали игру и сколько времени играли
+      // (считается только время, когда вкладка на экране)
+      function trackPlayTime() {
+        var phone = window.matchMedia("(pointer: coarse)").matches;
+        window.inkStat("play/start", "Начали играть");
+        window.inkStat(phone ? "play/start-phone" : "play/start-pc", phone ? "Начали играть: телефон" : "Начали играть: ПК");
+        var marks = [1, 5, 15, 30, 60], seconds = 0, last = Date.now();
+        setInterval(function () {
+          var now = Date.now(), dt = Math.min(now - last, 15000);
+          last = now;
+          if (document.visibilityState !== "visible") return;
+          var before = Math.floor(seconds / 60);
+          seconds += dt / 1000;
+          var min = Math.floor(seconds / 60);
+          for (var m = before + 1; m <= min; m++) {
+            // число событий "Минута игры" = сколько всего минут сыграли все вместе
+            window.inkStat("play/minute", "Минута игры");
+            if (marks.indexOf(m) >= 0) window.inkStat("play/time-" + (m < 10 ? "0" : "") + m, "Играли " + m + "+ мин");
+          }
+        }, 5000);
+      }
+      // правая кнопка мыши стирает линии - меню браузера не нужно
+      document.getElementById("glcanvas").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    })();
+  </script>
+</body>
+</html>

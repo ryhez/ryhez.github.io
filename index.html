@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkroll - нарисуй путь для мяча</title>
+  <meta name="description" content="Inkroll - спокойная головоломка: нарисуй линию и доведи мяч до финиша. 60 уровней, редактор, игра в браузере, на Windows и Android.">
+  <meta name="theme-color" content="#11141f">
+  <meta property="og:title" content="Inkroll">
+  <meta property="og:description" content="Нарисуй путь - доведи мяч до финиша. Играй в браузере, на ПК и телефоне.">
+  <meta property="og:image" content="img/orbit.png">
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="apple-touch-icon" href="img/icon.png">
+  <script>
+    // язык до отрисовки страницы - без мигания: сохранённый выбор, иначе язык браузера
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem("inkroll-lang"); } catch (e) {}
+      if (l !== "ru" && l !== "en") l = (navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "ru" : "en";
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script src="stats.js" data-gc="raychez"></script>
+</head>
+<body class="sky min-h-dvh">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn btn-glass">
+    <span data-l="ru">К содержимому</span><span data-l="en">Skip to content</span>
+  </a>
+
+  <!-- ───── шапка ───── -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-night-900/70 backdrop-blur-lg">
+    <nav class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6" aria-label="Main">
+      <a href="#top" class="flex items-center gap-2.5 rounded-xl focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+        <img src="img/icon.png" alt="" width="36" height="36" class="size-9 rounded-xl shadow-lg shadow-sky-ink/20">
+        <span class="text-xl font-black tracking-wide text-ice-ink">INKROLL</span>
+      </a>
+      <div class="ml-auto hidden items-center gap-1 text-sm font-bold text-slate-300 md:flex">
+        <a href="#about" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white"><span data-l="ru">Об игре</span><span data-l="en">About</span></a>
+        <a href="#download" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white"><span data-l="ru">Скачать</span><span data-l="en">Download</span></a>
+        <a href="#how" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white"><span data-l="ru">Как играть</span><span data-l="en">How to play</span></a>
+        <a href="#changes" class="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-white"><span data-l="ru">Изменения</span><span data-l="en">Changelog</span></a>
+      </div>
+      <div class="ml-auto flex rounded-xl border border-white/10 bg-white/[0.04] p-1 md:ml-2" role="group" aria-label="Язык / Language">
+        <button type="button" data-set-lang="ru" class="lang-btn rounded-lg px-3 py-1.5 text-sm font-extrabold text-slate-400 transition hover:text-white aria-pressed:bg-sky-ink/20 aria-pressed:text-ice-ink focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">RU</button>
+        <button type="button" data-set-lang="en" class="lang-btn rounded-lg px-3 py-1.5 text-sm font-extrabold text-slate-400 transition hover:text-white aria-pressed:bg-sky-ink/20 aria-pressed:text-ice-ink focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ───── первый экран: как лобби игры ───── -->
+    <section id="top" class="relative overflow-hidden">
+      <div class="mx-auto max-w-6xl px-4 pt-14 pb-8 text-center sm:px-6 sm:pt-20">
+        <p class="chip mx-auto mb-6 animate-rise text-mint-ink">
+          <span class="dot bg-mint-ink shadow-[0_0_10px] shadow-mint-ink"></span>
+          <span data-l="ru">Версия 0.5.2 · играй прямо в браузере</span><span data-l="en">Version 0.5.2 · play right in your browser</span>
+        </p>
+        <h1 class="animate-glow text-6xl font-black tracking-wider text-ice-ink sm:text-8xl">INKROLL</h1>
+        <div class="mx-auto mt-3 h-1.5 w-40 rounded-full bg-sky-ink/70 sm:w-56" aria-hidden="true"></div>
+        <p class="mx-auto mt-5 max-w-xl animate-rise text-xl font-bold text-slate-300 [animation-delay:120ms] sm:text-2xl">
+          <span data-l="ru">Нарисуй путь - доведи мяч до финиша.</span>
+          <span data-l="en">Draw a path - roll the ball to the goal.</span>
+        </p>
+        <div class="mt-8 flex animate-rise flex-col items-center justify-center gap-3 [animation-delay:220ms] sm:flex-row">
+          <a href="play/" class="btn btn-play w-full max-w-xs px-10 text-xl sm:w-auto">
+            <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+            <span data-l="ru">Играть в браузере</span><span data-l="en">Play in browser</span>
+          </a>
+          <a href="#download" class="btn btn-glass w-full max-w-xs sm:w-auto">
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+            <span data-l="ru">Скачать для ПК и Android</span><span data-l="en">Download for PC &amp; Android</span>
+          </a>
+        </div>
+        <p class="mt-4 text-sm font-semibold text-slate-400">
+          <span data-l="ru">Бесплатно · без рекламы · работает на компьютере и телефоне</span>
+          <span data-l="en">Free · no ads · works on computers and phones</span>
+        </p>
+      </div>
+
+      <!-- живая сцена: линия рисуется, мяч катится к финишу -->
+      <div class="mx-auto max-w-5xl px-2 pb-6" aria-hidden="true">
+        <svg viewBox="0 0 1200 330" class="w-full" role="presentation">
+          <defs>
+            <filter id="ink-glow" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <radialGradient id="ball-fill" cx="35%" cy="35%" r="70%">
+              <stop offset="0" stop-color="#d6e7ff"/>
+              <stop offset="0.45" stop-color="#5fa8ff"/>
+              <stop offset="1" stop-color="#2f6fd6"/>
+            </radialGradient>
+          </defs>
+          <!-- платформы -->
+          <rect x="60" y="112" width="170" height="16" rx="5" fill="rgb(184 148 255 / 0.18)" stroke="rgb(184 148 255 / 0.75)" stroke-width="2"/>
+          <rect x="980" y="258" width="170" height="16" rx="5" fill="rgb(184 148 255 / 0.18)" stroke="rgb(184 148 255 / 0.75)" stroke-width="2"/>
+          <!-- пила -->
+          <g transform="translate(640 120)" opacity="0.9">
+            <g>
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.4s" repeatCount="indefinite"/>
+              <polygon points="0,-34 9,-24 24,-24 24,-9 34,0 24,9 24,24 9,24 0,34 -9,24 -24,24 -24,9 -34,0 -24,-9 -24,-24 -9,-24" fill="#d9dde8"/>
+              <circle r="11" fill="#f06475"/><circle r="5" fill="#11141f"/>
+            </g>
+          </g>
+          <!-- финиш -->
+          <g transform="translate(1065 228)">
+            <circle r="34" fill="rgb(255 209 89 / 0.12)"/>
+            <circle r="24" fill="none" stroke="#ffd159" stroke-width="4"/>
+            <circle r="9" fill="#ffd159"/>
+            <g fill="#ffd159">
+              <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/>
+              <circle cx="31" cy="0" r="3"/><circle cx="-31" cy="0" r="3"/><circle cx="0" cy="31" r="3"/><circle cx="0" cy="-31" r="3"/>
+              <circle cx="22" cy="22" r="2.4"/><circle cx="-22" cy="-22" r="2.4"/><circle cx="22" cy="-22" r="2.4"/><circle cx="-22" cy="22" r="2.4"/>
+            </g>
+          </g>
+          <!-- линия краски -->
+          <path id="ink-path" pathLength="1" d="M 150 98 C 330 100, 400 250, 600 252 S 880 215, 1050 222"
+                fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" filter="url(#ink-glow)"
+                stroke-dasharray="1 1" stroke-dashoffset="1">
+            <animate attributeName="stroke-dashoffset" values="1;0;0;0" keyTimes="0;0.3;0.92;1" dur="6s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.86;0.95;1" dur="6s" repeatCount="indefinite"/>
+          </path>
+          <!-- мяч -->
+          <g class="motion-anim">
+            <circle r="15" fill="url(#ball-fill)" stroke="#cfe3ff" stroke-width="2" transform="translate(0 -14)"/>
+            <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.34;0.8;1" calcMode="linear">
+              <mpath href="#ink-path"/>
+            </animateMotion>
+            <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.84;0.9;1" dur="6s" repeatCount="indefinite"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ───── об игре ───── -->
+    <section id="about" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
+      <div class="grid items-center gap-10 lg:grid-cols-2">
+        <div>
+          <h2 class="section-title">
+            <span data-l="ru">Спокойная головоломка про линии</span><span data-l="en">A calm puzzle about lines</span>
+          </h2>
+          <p class="mt-4 text-lg leading-relaxed text-slate-300">
+            <span data-l="ru">Нарисуй дорожку краской - и отпусти мяч. Он покатится по твоей линии, подпрыгнет на трамплине, пролетит через портал и, если всё рассчитано верно, закатится в золотое кольцо. Краски мало: чем экономнее путь, тем больше звёзд.</span>
+            <span data-l="en">Draw a track with ink - and let the ball go. It rolls along your line, bounces off pads, flies through portals and, if you got it right, lands in the golden ring. Ink is limited: the thriftier the path, the more stars you earn.</span>
+          </p>
+          <ul class="mt-7 grid gap-3 sm:grid-cols-2">
+            <li class="glass flex gap-3 p-4">
+              <span class="text-2xl" aria-hidden="true">🌍</span>
+              <div><p class="font-extrabold text-ice-ink"><span data-l="ru">60 уровней, 4 мира</span><span data-l="en">60 levels, 4 worlds</span></p>
+                <p class="text-sm text-slate-400"><span data-l="ru">Каждый мир - новая механика</span><span data-l="en">Each world adds a new mechanic</span></p></div>
+            </li>
+            <li class="glass flex gap-3 p-4">
+              <span class="text-2xl" aria-hidden="true">⭐</span>
+              <div><p class="font-extrabold text-ice-ink"><span data-l="ru">Звёзды и 3 сложности</span><span data-l="en">Stars and 3 difficulties</span></p>
+                <p class="text-sm text-slate-400"><span data-l="ru">Меньше краски - больше звёзд</span><span data-l="en">Less ink - more stars</span></p></div>
+            </li>
+            <li class="glass flex gap-3 p-4">
+              <span class="text-2xl" aria-hidden="true">🛠️</span>
+              <div><p class="font-extrabold text-ice-ink"><span data-l="ru">Редактор уровней</span><span data-l="en">Level editor</span></p>
+                <p class="text-sm text-slate-400"><span data-l="ru">Делись уровнями кодом INK1</span><span data-l="en">Share levels with an INK1 code</span></p></div>
+            </li>
+            <li class="glass flex gap-3 p-4">
+              <span class="text-2xl" aria-hidden="true">🎨</span>
+              <div><p class="font-extrabold text-ice-ink"><span data-l="ru">Кастомизация</span><span data-l="en">Customization</span></p>
+                <p class="text-sm text-slate-400"><span data-l="ru">Мячи, живые фоны, цвета, эффекты</span><span data-l="en">Balls, animated skies, colors, effects</span></p></div>
+            </li>
+          </ul>
+        </div>
+        <figure class="glass animate-float overflow-hidden p-2">
+          <img src="img/orbit.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="">
+          <figcaption class="px-2 pt-2 pb-1 text-sm font-semibold text-slate-400">
+            <span data-l="ru">Уровень «Орбита»: гравитационный колодец закручивает мяч</span>
+            <span data-l="en">Level "Orbit": a gravity well swings the ball around</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- миры -->
+      <ol class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <li class="glass p-5">
+          <p class="text-sm font-extrabold text-sky-ink"><span data-l="ru">Мир 1</span><span data-l="en">World 1</span></p>
+          <p class="mt-1 text-lg font-black text-white"><span data-l="ru">Первые линии</span><span data-l="en">First lines</span></p>
+          <p class="mt-2 text-sm text-slate-400"><span data-l="ru">Трамплины, потоки, порталы, пилы и лазеры.</span><span data-l="en">Pads, updrafts, portals, saws and lasers.</span></p>
+        </li>
+        <li class="glass p-5">
+          <p class="text-sm font-extrabold text-rose-ink"><span data-l="ru">Мир 2</span><span data-l="en">World 2</span></p>
+          <p class="mt-1 text-lg font-black text-white"><span data-l="ru">Отбойники</span><span data-l="en">Bumpers</span></p>
+          <p class="mt-2 text-sm text-slate-400"><span data-l="ru">Упругие отбойники отбрасывают мяч - используй их.</span><span data-l="en">Springy bumpers bounce the ball away - use them.</span></p>
+        </li>
+        <li class="glass p-5">
+          <p class="text-sm font-extrabold text-violet-ink"><span data-l="ru">Мир 3</span><span data-l="en">World 3</span></p>
+          <p class="mt-1 text-lg font-black text-white"><span data-l="ru">Гравитация</span><span data-l="en">Gravity</span></p>
+          <p class="mt-2 text-sm text-slate-400"><span data-l="ru">Колодцы притягивают и отталкивают мяч.</span><span data-l="en">Wells pull the ball in or push it away.</span></p>
+        </li>
+        <li class="glass p-5">
+          <p class="text-sm font-extrabold text-mint-ink"><span data-l="ru">Мир 4</span><span data-l="en">World 4</span></p>
+          <p class="mt-1 text-lg font-black text-white"><span data-l="ru">Кнопки и двери</span><span data-l="en">Buttons &amp; doors</span></p>
+          <p class="mt-2 text-sm text-slate-400"><span data-l="ru">Нажми все кнопки - и двери рассыплются.</span><span data-l="en">Press every button and the doors shatter.</span></p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ───── скриншоты ───── -->
+    <section class="scroll-mt-20 py-6" aria-labelledby="shots-title">
+      <h2 id="shots-title" class="sr-only"><span data-l="ru">Скриншоты</span><span data-l="en">Screenshots</span></h2>
+      <div class="mx-auto flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-6 [scrollbar-color:rgb(255_255_255/0.15)_transparent]">
+        <a href="img/bumper.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/bumper.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Отбойник отбрасывает мяч / A bumper bounces the ball"></a>
+        <a href="img/doors.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/doors.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Кнопка и дверь / Button and door"></a>
+        <a href="img/stars.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/stars.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Три звезды за экономию краски / Three stars for saving ink"></a>
+        <a href="img/levels.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/levels.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Мир 3 - гравитация / World 3 - gravity"></a>
+        <a href="img/editor.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/editor.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Редактор уровней / Level editor"></a>
+        <a href="img/customize.png" data-shot class="glass cursor-zoom-in w-[82%] shrink-0 snap-center p-1.5 transition hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"><img src="img/customize.png" width="1280" height="720" loading="lazy" class="rounded-xl" alt="Цвета интерфейса / Interface colors"></a>
+      </div>
+    </section>
+
+    <!-- ───── скачать ───── -->
+    <section id="download" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
+      <h2 class="section-title text-center"><span data-l="ru">Играй где удобно</span><span data-l="en">Play wherever you like</span></h2>
+      <p class="mx-auto mt-3 max-w-2xl text-center text-slate-400">
+        <span data-l="ru">В браузере - сразу, без установки. Версии для Windows и Android работают без интернета и умеют свои фоны-картинки.</span>
+        <span data-l="en">In the browser - instantly, nothing to install. The Windows and Android versions work offline and support your own picture backgrounds.</span>
+      </p>
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        <div class="glass flex flex-col p-6 ring-1 ring-mint-ink/30">
+          <div class="flex items-center gap-3">
+            <span class="grid size-12 place-items-center rounded-2xl bg-mint-ink/15 text-mint-ink" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-7" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+            </span>
+            <div><h3 class="text-xl font-black text-white"><span data-l="ru">Браузер</span><span data-l="en">Browser</span></h3>
+              <p class="text-sm text-slate-400"><span data-l="ru">ПК и телефон</span><span data-l="en">PC and phone</span></p></div>
+          </div>
+          <p class="mt-4 flex-1 text-sm leading-relaxed text-slate-300">
+            <span data-l="ru">Прогресс хранится в этом браузере. На телефоне поверни экран горизонтально.</span>
+            <span data-l="en">Progress is kept in this browser. On a phone, turn the screen sideways.</span>
+          </p>
+          <a href="play/" class="btn btn-play mt-5 w-full"><span data-l="ru">Играть</span><span data-l="en">Play</span></a>
+        </div>
+        <div class="glass flex flex-col p-6">
+          <div class="flex items-center gap-3">
+            <span class="grid size-12 place-items-center rounded-2xl bg-sky-ink/15 text-sky-ink" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-7" fill="currentColor"><path d="M3 5.3 10.4 4.3v7.1H3zm8.3-1.1L21 2.8v8.6h-9.7zM3 12.6h7.4v7.1L3 18.7zm8.3 0H21v8.6l-9.7-1.4z"/></svg>
+            </span>
+            <div><h3 class="text-xl font-black text-white">Windows</h3>
+              <p class="text-sm text-slate-400">zip · 5.2 MB</p></div>
+          </div>
+          <p class="mt-4 flex-1 text-sm leading-relaxed text-slate-300">
+            <span data-l="ru">Распакуй архив и запусти <b class="text-ice-ink">inkroll.exe</b>. Если Windows покажет «Система Windows защитила ваш компьютер» - нажми «Подробнее», затем «Выполнить в любом случае».</span>
+            <span data-l="en">Unzip and run <b class="text-ice-ink">inkroll.exe</b>. If Windows shows "Windows protected your PC", click "More info", then "Run anyway".</span>
+          </p>
+          <a href="downloads/inkroll-windows.zip" download class="btn btn-glass mt-5 w-full"><span data-l="ru">Скачать для Windows</span><span data-l="en">Download for Windows</span></a>
+        </div>
+        <div class="glass flex flex-col p-6">
+          <div class="flex items-center gap-3">
+            <span class="grid size-12 place-items-center rounded-2xl bg-gold-ink/15 text-gold-ink" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-7" fill="currentColor"><path d="M17.5 9.4 19.3 6.3a.4.4 0 0 0-.7-.4l-1.8 3.1A10.9 10.9 0 0 0 12 8a10.9 10.9 0 0 0-4.8 1l-1.8-3.1a.4.4 0 0 0-.7.4l1.8 3.1A10 10 0 0 0 1.6 17.5h20.8a10 10 0 0 0-4.9-8.1ZM7.2 14.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm9.6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+            </span>
+            <div><h3 class="text-xl font-black text-white">Android</h3>
+              <p class="text-sm text-slate-400">APK · 6.3 MB</p></div>
+          </div>
+          <p class="mt-4 flex-1 text-sm leading-relaxed text-slate-300">
+            <span data-l="ru">Открой файл на телефоне и разреши установку из этого источника. Новые версии ставятся поверх старых - прогресс сохраняется.</span>
+            <span data-l="en">Open the file on your phone and allow installing from this source. New versions install over old ones - your progress stays.</span>
+          </p>
+          <a href="downloads/inkroll.apk" download class="btn btn-glass mt-5 w-full"><span data-l="ru">Скачать APK</span><span data-l="en">Download APK</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───── как играть ───── -->
+    <section id="how" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
+      <h2 class="section-title"><span data-l="ru">Как играть</span><span data-l="en">How to play</span></h2>
+      <ol class="mt-8 grid gap-4 md:grid-cols-3">
+        <li class="glass p-5">
+          <span class="grid size-10 place-items-center rounded-xl bg-sky-ink/20 text-lg font-black text-ice-ink">1</span>
+          <p class="mt-3 text-lg font-extrabold text-white"><span data-l="ru">Нарисуй линию</span><span data-l="en">Draw a line</span></p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-400"><span data-l="ru">Проведи дорожку от мяча к золотому кольцу. Полоска сверху показывает, сколько краски осталось.</span><span data-l="en">Draw a track from the ball to the golden ring. The bar at the top shows how much ink is left.</span></p>
+        </li>
+        <li class="glass p-5">
+          <span class="grid size-10 place-items-center rounded-xl bg-mint-ink/20 text-lg font-black text-mint-ink">2</span>
+          <p class="mt-3 text-lg font-extrabold text-white"><span data-l="ru">Запусти мяч</span><span data-l="en">Release the ball</span></p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-400"><span data-l="ru">Нажми на мяч. Не вышло - вернись к рисованию, поправь линию и попробуй снова.</span><span data-l="en">Tap the ball. Didn't work? Go back to drawing, fix the line and try again.</span></p>
+        </li>
+        <li class="glass p-5">
+          <span class="grid size-10 place-items-center rounded-xl bg-gold-ink/20 text-lg font-black text-gold-ink">3</span>
+          <p class="mt-3 text-lg font-extrabold text-white"><span data-l="ru">Собери звёзды</span><span data-l="en">Earn stars</span></p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-400"><span data-l="ru">3 звезды - если потратил не больше половины краски, 2 - не больше трёх четвертей.</span><span data-l="en">3 stars if you used at most half the ink, 2 stars for up to three quarters.</span></p>
+        </li>
+      </ol>
+
+      <div class="mt-6 grid gap-4 lg:grid-cols-2">
+        <div class="glass p-6">
+          <h3 class="text-xl font-black text-white"><span data-l="ru">Управление</span><span data-l="en">Controls</span></h3>
+          <dl class="mt-4 space-y-4 text-sm">
+            <div>
+              <dt class="font-extrabold text-sky-ink"><span data-l="ru">Компьютер</span><span data-l="en">Computer</span></dt>
+              <dd class="mt-1 leading-relaxed text-slate-300"><span data-l="ru">Левая кнопка мыши - рисовать, правая - стирать. Нажатие на мяч запускает уровень, нажатие на поле во время полёта - снова к рисованию. Всё остальное - в меню паузы.</span><span data-l="en">Left mouse button draws, right button erases. Click the ball to launch, click the field mid-flight to go back to drawing. Everything else is in the pause menu.</span></dd>
+            </div>
+            <div>
+              <dt class="font-extrabold text-mint-ink"><span data-l="ru">Телефон</span><span data-l="en">Phone</span></dt>
+              <dd class="mt-1 leading-relaxed text-slate-300"><span data-l="ru">Рисуй пальцем - над ним появится лупа. Кнопки сбоку: пауза, пуск, очистить, отмена, ластик.</span><span data-l="en">Draw with your finger - a magnifier appears above it. Side buttons: pause, launch, clear, undo, eraser.</span></dd>
+            </div>
+            <div>
+              <dt class="font-extrabold text-gold-ink"><span data-l="ru">Застрял?</span><span data-l="en">Stuck?</span></dt>
+              <dd class="mt-1 leading-relaxed text-slate-300"><span data-l="ru">В меню паузы есть «Подсказка» - она пунктиром покажет один из путей к финишу.</span><span data-l="en">The pause menu has a "Hint" that shows one way to the goal as a dotted line.</span></dd>
+            </div>
+          </dl>
+        </div>
+        <div class="glass p-6">
+          <h3 class="text-xl font-black text-white"><span data-l="ru">Что встретится на пути</span><span data-l="en">What you'll meet</span></h3>
+          <ul class="mt-4 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-sunset-ink"></span><span><b class="text-white"><span data-l="ru">Трамплин</span><span data-l="en">Pad</span></b> - <span data-l="ru">подбрасывает вверх</span><span data-l="en">launches upward</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-mint-ink"></span><span><b class="text-white"><span data-l="ru">Поток вверх</span><span data-l="en">Updraft</span></b> - <span data-l="ru">поднимает мяч</span><span data-l="en">lifts the ball</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-sky-ink"></span><span><b class="text-white"><span data-l="ru">Ускоритель</span><span data-l="en">Booster</span></b> - <span data-l="ru">разгоняет</span><span data-l="en">speeds it up</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-violet-ink"></span><span><b class="text-white"><span data-l="ru">Портал</span><span data-l="en">Portal</span></b> - <span data-l="ru">переносит в другое место</span><span data-l="en">teleports the ball</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-rose-ink"></span><span><b class="text-white"><span data-l="ru">Отбойник</span><span data-l="en">Bumper</span></b> - <span data-l="ru">упруго отбрасывает</span><span data-l="en">bounces it away</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-red-400"></span><span><b class="text-white"><span data-l="ru">Пилы, лазеры, шипы</span><span data-l="en">Saws, lasers, spikes</span></b> - <span data-l="ru">разбивают мяч</span><span data-l="en">break the ball</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-violet-400"></span><span><b class="text-white"><span data-l="ru">Колодец</span><span data-l="en">Gravity well</span></b> - <span data-l="ru">притягивает или отталкивает</span><span data-l="en">pulls or pushes</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="dot mt-1 bg-emerald-300"></span><span><b class="text-white"><span data-l="ru">Кнопки и двери</span><span data-l="en">Buttons &amp; doors</span></b> - <span data-l="ru">двери открываются, когда нажаты все кнопки</span><span data-l="en">doors open once every button is pressed</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───── список изменений ───── -->
+    <section id="changes" class="mx-auto max-w-3xl scroll-mt-20 px-4 py-14 sm:px-6">
+      <h2 class="section-title"><span data-l="ru">Список изменений</span><span data-l="en">Changelog</span></h2>
+      <div class="mt-8 space-y-3">
+        <details class="glass group p-5" open>
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-gold-ink">0.5.2</span>
+            <span data-l="ru">Новый звук</span><span data-l="en">New sound</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-gold-ink">
+            <li><span data-l="ru">Все звуки переделаны в один спокойный пак: общая тональность, мягкие колокольчики, лёгкое эхо.</span><span data-l="en">All sounds remade as one calm pack: a shared key, soft bells, a light echo.</span></li>
+            <li><span data-l="ru">Радостная мелодия победы, понятный «вжух» портала, мягкий трамплин, тихое качение мяча.</span><span data-l="en">A joyful victory tune, a clear portal "whoosh", a soft pad, a quiet rolling sound.</span></li>
+            <li><span data-l="ru">Новые звуки: поток вверх, тихий гул пил, лазеров и колодцев рядом с мячом, кнопки и двери.</span><span data-l="en">New sounds: updrafts, a quiet hum of saws, lasers and wells near the ball, buttons and doors.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-mint-ink">0.5.1</span>
+            <span data-l="ru">Быстрее на телефоне</span><span data-l="en">Faster on phones</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-mint-ink">
+            <li><span data-l="ru">Браузерная версия на телефоне работает заметно быстрее: лёгкий фон и спокойные анимации.</span><span data-l="en">The browser version runs much faster on phones: a light background and calmer animations.</span></li>
+            <li><span data-l="ru">Лупа при рисовании снова появляется над пальцем.</span><span data-l="en">The drawing magnifier shows up above your finger again.</span></li>
+            <li><span data-l="ru">Мяч движется плавнее, игра не растягивается в полноэкранном режиме.</span><span data-l="en">Smoother ball movement; the game no longer stretches in fullscreen.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-mint-ink">0.5</span>
+            <span data-l="ru">Сайт и игра в браузере</span><span data-l="en">Website and browser version</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-mint-ink">
+            <li><span data-l="ru">Inkroll теперь можно играть прямо в браузере - на компьютере и на телефоне.</span><span data-l="en">Inkroll can now be played right in the browser - on computers and phones.</span></li>
+            <li><span data-l="ru">Этот сайт: описание, скачивание для Windows и Android, правила и история версий.</span><span data-l="en">This website: overview, Windows and Android downloads, rules and version history.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-sky-ink">0.4.1</span>
+            <span data-l="ru">Сохранения на ПК</span><span data-l="en">PC saves</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-sky-ink">
+            <li><span data-l="ru">Настройки и прогресс на ПК больше не сбрасываются, если запускать игру прямо из архива или с ярлыка.</span><span data-l="en">Settings and progress on PC no longer reset when the game is launched straight from the zip or a shortcut.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-violet-ink">0.4</span>
+            <span data-l="ru">Миры 3 и 4, подсказки</span><span data-l="en">Worlds 3 and 4, hints</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-violet-ink">
+            <li><span data-l="ru">Мир 3: гравитационные колодцы. Мир 4: кнопки и двери. Всего 60 уровней.</span><span data-l="en">World 3: gravity wells. World 4: buttons and doors. 60 levels in total.</span></li>
+            <li><span data-l="ru">Подсказка в меню паузы показывает один из путей к финишу.</span><span data-l="en">A hint in the pause menu shows one way to the goal.</span></li>
+            <li><span data-l="ru">Каждый уровень проверен автоматическим тестером: у всех есть надёжное решение.</span><span data-l="en">Every level was checked by an automatic tester: all of them have a reliable solution.</span></li>
+            <li><span data-l="ru">Новые инструменты редактора, иконка приложения, полоски прогресса миров.</span><span data-l="en">New editor tools, an app icon, world progress bars.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-rose-ink">0.3</span>
+            <span data-l="ru">Новый интерфейс и звук</span><span data-l="en">New interface and sound</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-rose-ink">
+            <li><span data-l="ru">Скруглённые стеклянные кнопки и панели, новые меню паузы и победы.</span><span data-l="en">Rounded glass buttons and panels, new pause and victory screens.</span></li>
+            <li><span data-l="ru">Кастомизация по вкладкам: 12 мячей, 7 живых фонов, 8 цветов интерфейса.</span><span data-l="en">Tabbed customization: 12 balls, 7 animated skies, 8 interface colors.</span></li>
+            <li><span data-l="ru">Спокойные звуки и музыка, отдельная громкость музыки и эффектов.</span><span data-l="en">Calm sounds and music, separate music and effects volume.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-gold-ink">0.2</span>
+            <span data-l="ru">Звёзды и мир 2</span><span data-l="en">Stars and world 2</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-gold-ink">
+            <li><span data-l="ru">1-3 звезды за уровень - за экономию краски.</span><span data-l="en">1-3 stars per level for saving ink.</span></li>
+            <li><span data-l="ru">Мир 2 и отбойники, обмен уровнями через код INK1.</span><span data-l="en">World 2 and bumpers, level sharing with INK1 codes.</span></li>
+            <li><span data-l="ru">На телефоне: лупа под пальцем, вибрация, автопауза.</span><span data-l="en">On phones: magnifier under the finger, vibration, auto-pause.</span></li>
+          </ul>
+        </details>
+        <details class="glass group p-5">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg font-black text-white focus-visible:ring-2 focus-visible:ring-sky-ink/80 focus-visible:outline-none">
+            <span class="chip text-slate-300">0.1</span>
+            <span data-l="ru">Первая версия</span><span data-l="en">First release</span>
+            <svg viewBox="0 0 24 24" class="ml-auto size-5 text-slate-400 transition group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <ul class="mt-3 list-disc space-y-1.5 pl-6 text-sm leading-relaxed text-slate-300 marker:text-slate-400">
+            <li><span data-l="ru">15 уровней первого мира, редактор своих уровней, версии для ПК и Android.</span><span data-l="en">15 levels of the first world, a level editor, PC and Android versions.</span></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5">
+    <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:px-6">
+      <p>© 2026 Inkroll</p>
+      <p class="sm:ml-auto">
+        <span data-l="ru">Музыка - Cleyton Kauffman (CC0), звуки синтезированы в игре. Шрифт Nunito (SIL OFL).</span>
+        <span data-l="en">Music by Cleyton Kauffman (CC0), sounds synthesized in-game. Nunito font (SIL OFL).</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- просмотр скриншотов прямо на странице: стрелки, свайп, закрытие по фону или крестику -->
+  <dialog id="viewer" aria-label="Скриншот / Screenshot"
+          class="m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-night-950/90 backdrop:backdrop-blur-sm open:grid open:place-items-center">
+    <figure class="relative flex max-h-full w-full max-w-6xl flex-col items-center px-3 py-14 sm:px-16">
+      <img id="viewer-img" src="" alt="" width="1280" height="720"
+           class="max-h-[78dvh] w-auto max-w-full rounded-2xl border border-white/10 object-contain shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9)]">
+      <figcaption id="viewer-cap" class="mt-4 min-h-6 text-center text-sm font-bold text-slate-300"></figcaption>
+    </figure>
+    <button type="button" data-viewer="close" class="btn btn-glass absolute top-3 right-3 size-12 min-h-0 p-0" aria-label="Закрыть / Close">
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button type="button" data-viewer="prev" class="btn btn-glass absolute top-1/2 left-2 size-12 min-h-0 -translate-y-1/2 p-0 hover:-translate-y-1/2 sm:left-4" aria-label="Назад / Previous">
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+    <button type="button" data-viewer="next" class="btn btn-glass absolute top-1/2 right-2 size-12 min-h-0 -translate-y-1/2 p-0 hover:-translate-y-1/2 sm:right-4" aria-label="Вперёд / Next">
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <p id="viewer-count" class="absolute top-5 left-1/2 -translate-x-1/2 text-sm font-extrabold text-slate-400 tabular-nums"></p>
+  </dialog>
+
+  <script>
+    // просмотр скриншотов в этой же вкладке
+    (function () {
+      var dlg = document.getElementById("viewer");
+      var img = document.getElementById("viewer-img");
+      var cap = document.getElementById("viewer-cap");
+      var count = document.getElementById("viewer-count");
+      var shots = Array.prototype.slice.call(document.querySelectorAll("[data-shot]"));
+      if (!dlg || !dlg.showModal || !shots.length) return; // старый браузер - ссылка просто откроет картинку
+      var cur = 0;
+      function caption(a) {
+        var alt = a.querySelector("img").getAttribute("alt") || "";
+        var parts = alt.split(" / ");
+        return document.documentElement.dataset.lang === "en" && parts[1] ? parts[1] : parts[0];
+      }
+      function show(i) {
+        cur = (i + shots.length) % shots.length;
+        img.src = shots[cur].getAttribute("href");
+        img.alt = caption(shots[cur]);
+        cap.textContent = caption(shots[cur]);
+        count.textContent = (cur + 1) + " / " + shots.length;
+      }
+      shots.forEach(function (a, i) {
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          show(i);
+          dlg.showModal();
+        });
+      });
+      dlg.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-viewer]");
+        if (b) {
+          var act = b.dataset.viewer;
+          if (act === "close") dlg.close();
+          else show(cur + (act === "next" ? 1 : -1));
+        } else if (e.target === dlg || e.target.tagName === "FIGURE") {
+          dlg.close(); // нажатие на тёмный фон
+        }
+      });
+      dlg.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") show(cur + 1);
+        if (e.key === "ArrowLeft") show(cur - 1);
+      });
+      // свайп на телефоне
+      var x0 = null;
+      dlg.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      dlg.addEventListener("touchend", function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+      });
+      // после закрытия - фокус обратно на тот скриншот
+      dlg.addEventListener("close", function () { shots[cur].focus({ preventScroll: true }); });
+    })();
+  </script>
+
+  <script>
+    // переключатель языка; выбор запоминается и передаётся игре (она читает тот же ключ)
+    (function () {
+      var meta = {
+        ru: ["Inkroll - нарисуй путь для мяча", "Inkroll - спокойная головоломка: нарисуй линию и доведи мяч до финиша. 60 уровней, редактор, игра в браузере, на Windows и Android."],
+        en: ["Inkroll - draw a path for the ball", "Inkroll is a calm puzzle game: draw a line and roll the ball to the goal. 60 levels, a level editor, play in the browser, on Windows and Android."]
+      };
+      function apply(l) {
+        document.documentElement.dataset.lang = l;
+        document.documentElement.lang = l;
+        document.title = meta[l][0];
+        document.querySelector('meta[name="description"]').setAttribute("content", meta[l][1]);
+        document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.dataset.setLang === l ? "true" : "false");
+        });
+      }
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          try { localStorage.setItem("inkroll-lang", b.dataset.setLang); } catch (e) {}
+          apply(b.dataset.setLang);
+        });
+      });
+      apply(document.documentElement.dataset.lang);
+    })();
+
+    // статистика скачиваний
+    document.querySelectorAll('a[href^="downloads/"]').forEach(function (a) {
+      var apk = /\.apk$/.test(a.getAttribute("href"));
+      a.addEventListener("click", function () {
+        window.inkStat(apk ? "download/apk" : "download/windows", apk ? "Скачали APK" : "Скачали для Windows");
+      });
+    });
+  </script>
+</body>
+</html>
